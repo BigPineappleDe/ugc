@@ -1,0 +1,200 @@
+diff --git a/node_modules/is-academic-email/dist/index.d.ts b/node_modules/is-academic-email/dist/index.d.ts
+index 40f2513..b3c9d49 100644
+--- a/node_modules/is-academic-email/dist/index.d.ts
++++ b/node_modules/is-academic-email/dist/index.d.ts
+@@ -11,6 +11,71 @@ export type SwotData = {
+     stoplist: Set<string>;
+     tlds: Set<string>;
+ };
++/**
++ * Unpacked dataset used at runtime.
++ *
++ * @property {Map<string, string[]>} institutions Map from registered domain
++ * (e.g., "stanford.edu") to one or more official institution names.
++ * @property {Set<string>} stoplist Domains/subdomains that should not be considered academic.
++ * @property {Set<string>} tlds Academic/public-suffix TLDs (e.g., "edu", "ac.uk").
++ */
++export type SwotData = {
++    institutions: Map<string, string[]>;
++    stoplist: Set<string>;
++    tlds: Set<string>;
++};
++
++/**
++ * A list of common academic institution names.
++ */
++export declare const schoolNameList: string[];
++
++/**
++ * Search for academic institutions by name and return matching institution names.
++ * Useful for autocomplete and search suggestion features.
++ *
++ * @param {string} schoolName - School name to search for (partial or full name)
++ * @param {object} options - Search options
++ * @param {boolean} options.exactMatch - Whether to require exact match (default: false)
++ * @param {number} options.limit - Maximum number of results to return (default: 0 = unlimited)
++ * @returns {string[]} Array of matching institution names
++ * @example
++ * searchSchoolNames('stanford');
++ * // Returns: ['Stanford University', 'Stanford Medical School']
++ */
++export declare function searchSchoolNames(
++    schoolName: string,
++    options?: { exactMatch?: boolean; limit?: number }
++): string[];
++
++/**
++ * Search for institutions by name and get their associated domains.
++ *
++ * @param {string} schoolName - School name to search for (partial or full name)
++ * @param {object} options - Search options
++ * @param {boolean} options.exactMatch - Whether to require exact match (default: false)
++ * @param {number} options.limit - Maximum number of results to return (default: 0 = unlimited)
++ * @returns {Array<{name: string, domains: string[]}>} Array of matching institutions with their domains
++ * @example
++ * searchSchoolByName('stanford');
++ * // Returns: [{ name: 'Stanford University', domains: ['stanford.edu'] }]
++ */
++export declare function searchSchoolByName(
++    schoolName: string,
++    options?: { exactMatch?: boolean; limit?: number }
++): Array<{name: string, domains: string[]}>;
++
++/**
++ * Search for institutions by name and get all unique domains.
++ * This aggregates domains from all matching institutions.
++ *
++ * @param {string} schoolName - School name to search for
++ * @returns {string[]} Array of unique domains from all matching institutions
++ * @example
++ * searchDomainsBySchoolName('University of California');
++ * // Returns: ['berkeley.edu', 'ucla.edu', 'ucsd.edu', ...]
++ */
++export declare function searchDomainsBySchoolName(schoolName: string): string[];
+ /**
+  * Check if the host is under a known academic/public-suffix TLD
+  * (e.g., "edu", "ac.uk").
+diff --git a/node_modules/is-academic-email/dist/index.js b/node_modules/is-academic-email/dist/index.js
+index 5247211..d83c728 100644
+--- a/node_modules/is-academic-email/dist/index.js
++++ b/node_modules/is-academic-email/dist/index.js
+@@ -26,6 +26,119 @@ function checkSet(set, parts) {
+     }
+     return false;
+ }
++/**
++ * Build a mapping from institution name to domains for faster searching
++ */
++function buildNameToDomainsMap() {
++    const nameToDomains = new Map();
++    for (const [domain, names] of DATA.institutions.entries()) {
++        for (const name of names) {
++            if (!nameToDomains.has(name)) {
++                nameToDomains.set(name, []);
++            }
++            nameToDomains.get(name).push(domain);
++        }
++    }
++    return nameToDomains;
++}
++
++const allSchoolNames = [...DATA.institutions.values()].flat();
++export const schoolNameList = [...new Set(allSchoolNames)];
++
++/**
++ * Search for academic institutions by name and return matching institution names.
++ */
++export function searchSchoolNames(schoolName, options = {}) {
++    const { exactMatch = false, limit = 0 } = options;
++
++    if (!schoolName || typeof schoolName !== 'string') {
++        return [];
++    }
++
++    const searchTerm = schoolName.toLowerCase();
++    const results = new Set();
++
++    // 遍历所有机构名称
++    for (const names of DATA.institutions.values()) {
++        for (const name of names) {
++            const lowerName = name.toLowerCase();
++
++            let isMatch = false;
++            if (exactMatch) {
++                isMatch = lowerName === searchTerm;
++            } else {
++                isMatch = lowerName.includes(searchTerm);
++            }
++
++            if (isMatch) {
++                results.add(name); // 使用原始名称（保持大小写）
++
++                // 如果设置了限制且已达到限制，提前返回
++                if (limit > 0 && results.size >= limit) {
++                    return Array.from(results);
++                }
++            }
++        }
++    }
++
++    return Array.from(results);
++}
++
++/**
++ * Search for institutions by name and get their associated domains.
++ */
++export function searchSchoolByName(schoolName, options = {}) {
++    const { exactMatch = false, limit = 0 } = options;
++
++    if (!schoolName || typeof schoolName !== 'string') {
++        return [];
++    }
++
++    const searchTerm = schoolName.toLowerCase();
++    const results = [];
++    const nameToDomains = buildNameToDomainsMap();
++
++    for (const [name, domains] of nameToDomains.entries()) {
++        const lowerName = name.toLowerCase();
++
++        let isMatch = false;
++        if (exactMatch) {
++            isMatch = lowerName === searchTerm;
++        } else {
++            isMatch = lowerName.includes(searchTerm);
++        }
++
++        if (isMatch) {
++            results.push({
++                name: name,
++                domains: domains
++            });
++
++            // 如果设置了限制且已达到限制，提前返回
++            if (limit > 0 && results.length >= limit) {
++                return results;
++            }
++        }
++    }
++
++    return results;
++}
++
++/**
++ * Search for institutions by name and get all unique domains.
++ */
++export function searchDomainsBySchoolName(schoolName) {
++    const matches = searchSchoolByName(schoolName);
++    const domains = new Set();
++
++    for (const match of matches) {
++        for (const domain of match.domains) {
++            domains.add(domain);
++        }
++    }
++
++    return Array.from(domains);
++}
+ /**
+  * Check if the host is under a known academic/public-suffix TLD
+  * (e.g., "edu", "ac.uk").

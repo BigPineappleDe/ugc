@@ -1,0 +1,34 @@
+package service
+
+import (
+	"fmt"
+	"time"
+	"ugc/api/internal/pkg/jwt"
+	"ugc/api/internal/pkg/logger"
+	"ugc/api/internal/repository"
+)
+
+/**
+ *
+ *  User: System
+ *  Date: {{.Datetime}}
+ *  Email:
+ *  Project: {{.AppName}}
+ *  Action:
+ *
+ */
+
+type {{toCamelCaseWithOptions .ModelName true}}Service struct {
+	{{toCamelCaseWithOptions .TableName false}}Repo repository.{{toCamelCaseWithOptions .TableName true}}Repository
+}
+
+func New{{toCamelCaseWithOptions .ModelName true}}Service() *{{toCamelCaseWithOptions .ModelName true}}Service {
+	return &{{toCamelCaseWithOptions .ModelName true}}Service{
+		{{toCamelCaseWithOptions .TableName false}}Repo: repository.New{{toCamelCaseWithOptions .TableName true}}Repository(), // 初始化仓库
+	}
+}
+
+// Test
+func (s *{{toCamelCaseWithOptions .ModelName true}}Service) Test(result interface{}) interface{} {
+	return result
+}

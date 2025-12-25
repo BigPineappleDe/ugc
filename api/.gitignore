@@ -1,0 +1,6 @@
+configs/*.yaml
+runtime
+storage
+vendor
+ugcapi
+.idea

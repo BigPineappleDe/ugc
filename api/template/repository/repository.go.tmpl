@@ -1,0 +1,22 @@
+package repository
+
+/**
+ *
+ *  User: System
+ *  Date: {{.Datetime}}
+ *  Email:
+ *  Project: {{.AppName}}
+ *  Action:
+ *
+ */
+
+type {{toCamelCaseWithOptions .TableName true}} struct {
+	{{- range $column := .Columns}}
+    	{{$column.FieldName}} {{$column.FieldType}} `db:"{{$column.DBName}}" json:"{{$column.JSONName}}"` //{{$column.Comment}}
+    {{- end}}
+}
+
+// {{toCamelCaseWithOptions .TableName true}}Repository 数据交互接口
+type {{toCamelCaseWithOptions .TableName true}}Repository interface {
+
+}

@@ -1,0 +1,100 @@
+/* 基础字体 Regular */
+@font-face {
+    font-family: 'Cardiff';
+    src: url('@/assets/fonts/Cardiff.woff2') format('woff2'),
+    url('@/assets/fonts/Cardiff.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 粗体 Bold */
+@font-face {
+    font-family: 'Cardiff';
+    src: url('@/assets/fonts/CardiffBold.woff2') format('woff2'),
+    url('@/assets/fonts/CardiffBold.woff') format('woff');
+    font-weight: bold;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 斜体 Italic */
+@font-face {
+    font-family: 'Cardiff';
+    src: url('@/assets/fonts/CardiffItalic.woff2') format('woff2'),
+    url('@/assets/fonts/CardiffItalic.woff') format('woff');
+    font-weight: normal;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* 粗体斜体 Bold Italic */
+@font-face {
+    font-family: 'Cardiff';
+    src: url('@/assets/fonts/CardiffBoldItalic.woff2') format('woff2'),
+    url('@/assets/fonts/CardiffBoldItalic.woff') format('woff');
+    font-weight: bold;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* 细体 */
+@font-face {
+    font-family: 'PingFang';
+    src: url('@/assets/fonts/PingFang/PingFang-Small.woff2') format('woff2'),
+    url('@/assets/fonts/PingFang/PingFang-Small.woff') format('woff');
+    font-weight: 100; /* 或 300，取决于字体设计 */
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 标准字体 */
+@font-face {
+    font-family: 'PingFang';
+    src: url('@/assets/fonts/PingFang/PingFang-normal.woff2') format('woff2'),
+    url('@/assets/fonts/PingFang/PingFang-normal.woff') format('woff');
+    font-weight: normal; /* 400 */
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 粗体 */
+@font-face {
+    font-family: 'PingFang';
+    src: url('@/assets/fonts/PingFang/PingFang-Bold.woff2') format('woff2'),
+    url('@/assets/fonts/PingFang/PingFang-Bold.woff') format('woff');
+    font-weight: bold; /* 700 */
+    font-style: normal;
+    font-display: swap;
+}
+
+
+:root {
+    /* 主色 */
+    --main-color-black: #0C0C0C;
+    --main-color-blue: #2eb6b6;
+    --main-color-blue-spare: #e8fcfc;
+    /* 字体色 */
+    --font-color-blue1: #1AA3A3;
+    --font-color-black1: #272848;
+    --font-color-black2: #717991;
+    --font-color-black3: #B0B3BE;
+    /* 按钮色 */
+    --button-color-main: #0C0C0C;
+    --button-color-other: #F3F3F3;
+    --button-color-other-hover: #C4CBD1;
+    /* 线条颜色 */
+    --line-color-main: #ECECEC;
+    /* 边框颜色 */
+    --border-color-main: #E5E6EA;
+    /* 基础字体 */
+    --font-family-base: 'Cardiff';
+    /* 按钮字体 */
+    --font-family-btn: 'PingFang';
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-family-base), serif;
+}

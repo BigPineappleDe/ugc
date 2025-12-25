@@ -1,0 +1,52 @@
+package handler
+
+import (
+	"ugc/api/internal/dto"
+	"ugc/api/internal/pkg/response"
+	"ugc/api/internal/pkg/validate"
+	"ugc/api/internal/service"
+
+	"github.com/gin-gonic/gin"
+)
+
+/**
+ *
+ *  User: System
+ *  Date: {{.Datetime}}
+ *  Email:
+ *  Project: {{.AppName}}
+ *  Action:
+ *
+ */
+
+// Register{{toCamelCaseWithOptions .ModelName true}}Routes 注册路由
+func Register{{toCamelCaseWithOptions .ModelName true}}Routes(r *gin.Engine) {
+	h := New{{toCamelCaseWithOptions .ModelName true}}Handler()
+	hr := r.Group("{{toCamelCaseWithOptions .ModelName false}}")
+	{
+        hr.POST("/test.json", h.Test)
+	}
+}
+
+type {{toCamelCaseWithOptions .ModelName true}}Handler struct {
+	{{toCamelCaseWithOptions .ModelName false}}Service *service.{{toCamelCaseWithOptions .ModelName true}}Service
+}
+
+func New{{toCamelCaseWithOptions .ModelName true}}Handler() *{{toCamelCaseWithOptions .ModelName true}}Handler {
+	return &{{toCamelCaseWithOptions .ModelName true}}Handler{
+		{{toCamelCaseWithOptions .ModelName false}}Service: service.New{{toCamelCaseWithOptions .ModelName true}}Service(),
+	}
+}
+
+// Test 测试
+func (h *{{toCamelCaseWithOptions .ModelName true}}Handler) Test(c *gin.Context) {
+	input, err := validate.ParseAndValidate[dto.{{toCamelCaseWithOptions .ModelName true}}TestRequest](c)
+	if err != nil {
+		response.Error(c, err.Error())
+		return
+	}
+	result := h.{{toCamelCaseWithOptions .ModelName false}}Service.Test(input)
+	response.Success(c, result)
+	return
+}
+

@@ -1,0 +1,42 @@
+server:
+  name: ugc
+  addr: ":10881"
+  mode: debug # 三种模式debug、release、test
+  cross_domain: true # 是否跨域
+
+mysql:
+  - host:
+    port:
+    user:
+    password:
+    dbname: ugc
+    key_name: ugc
+    max_open_conns: 100
+    max_idle_conns: 10
+    conn_max_lifetime: 300
+
+redis:
+  - host:
+    port: 6379
+    dbname: 1
+    key_name: article
+
+proxy:
+
+google:
+  project_id:
+  client_id:
+  client_secret:
+  redirect_url:
+  user_info_url:
+  email_domain:
+  email_domain_code:
+
+aws:
+  iam_username:
+  smtp_host:
+  smtp_username:
+  smtp_password:
+  smtp_password2:
+  region:
+  from_email:

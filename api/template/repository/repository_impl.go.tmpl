@@ -1,0 +1,31 @@
+package repository
+
+import (
+	"ugc/api/internal/pkg/db"
+
+	"github.com/jmoiron/sqlx"
+)
+
+/**
+ *
+ *  User: System
+ *  Date: {{.Datetime}}
+ *  Email:
+ *  Project: {{.AppName}}
+ *  Action:
+ *
+ */
+
+type {{toCamelCaseWithOptions .TableName false}}Repository struct {
+	db        *sqlx.DB
+	tableName string
+}
+
+func New{{toCamelCaseWithOptions .TableName true}}Repository() {{toCamelCaseWithOptions .TableName true}}Repository {
+	return &{{toCamelCaseWithOptions .TableName false}}Repository{
+		db:        db.GetDB("{{.DbName}}"),
+		tableName: "{{.TableName}}",
+	}
+}
+
+// 在这里实现数据交互...
