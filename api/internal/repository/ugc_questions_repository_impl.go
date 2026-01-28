@@ -279,7 +279,7 @@ func (u *ugcQuestionsRepository) Events(evenType string, userId int64, page, pag
 		SELECT t1.*, t2.title, t2.zip_content as content,t2.banner 
 		FROM (%s) as t1 
 		INNER JOIN %s as t2 ON t1.question_id = t2.question_id 
-		WHERE t2.status = 1 
+		WHERE t2.status = 1 and t2.hidden = 0 and t2.deleted = 0
 		ORDER BY t1.created_at DESC 
 		LIMIT %d, %d`, unionStr, u.tableName, (page-1)*pageSize, pageSize)
 
